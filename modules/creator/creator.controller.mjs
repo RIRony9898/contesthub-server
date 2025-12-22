@@ -99,4 +99,56 @@ export const creatorController = {
       res.status(500).json({ message: "Failed to delete contest", error });
     }
   },
+  // List submissions for a contest
+  async submissions(req, res) {
+    try {
+      const { contestId } = req.query;
+      const db = await (await import("../../MongoDB.mjs")).default();
+      if (!contestId)
+        return res.status(400).json({ message: "contestId is required" });
+      const contest = await db
+        .collection("contests")
+        .findOne({ _id: new (await import("mongodb")).ObjectId(contestId) });
+      const registrations = contest?.registrations || [];
+      res.json({ success: true, data: registrations });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Failed to fetch submissions", error });
+    }
+  },
+
+  // Declare winner for a contest
+  async declareWinner(req, res) {
+    try {
+      const { id } = req.params; // contest id
+      const { registrationId } = req.body;
+      const db = await (await import("../../MongoDB.mjs")).default();
+      const contestObjectId = new (await import("mongodb")).ObjectId(id);
+      const contest = await db
+        .collection("contests")
+        .findOne({ _id: contestObjectId });
+      if (!contest)
+        return res.status(404).json({ message: "Contest not found" });
+      // find registration
+      const reg = (contest.registrations || []).find(
+        (r) =>
+          String(r._id || r.sessionId) === String(registrationId) ||
+          String(r.userId) === String(registrationId)
+      );
+      if (!reg)
+        return res.status(404).json({ message: "Registration not found" });
+      const winner = {
+        name: reg.username || reg.email,
+        email: reg.userEmail || reg.email,
+        photo: reg.photo || "",
+      };
+      await db
+        .collection("contests")
+        .updateOne({ _id: contestObjectId }, { $set: { winner } });
+      res.json({ success: true, data: winner });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Failed to declare winner", error });
+    }
+  },
 };
