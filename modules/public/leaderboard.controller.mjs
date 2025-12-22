@@ -1,4 +1,4 @@
-import mongo from "../../../MongoDB.mjs";
+import mongo from "../../MongoDB.mjs";
 
 const leaderboard = async (req, res) => {
   try {

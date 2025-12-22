@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import mongo from "../../../MongoDB.mjs";
+import mongo from "../../MongoDB.mjs";
 
 const listPublic = async (req, res) => {
   try {
