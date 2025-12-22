@@ -1,14 +1,16 @@
+// src/utils/validation.ts
+
 const DANGEROUS_PATTERNS = [
-/[`'"<>]/,
-/<script>/i,
-/<\/?.+?>/,
-/on\w+\s*=/i,
+/[`'"<>]/, // quotes, angle brackets, backtick
+/<script>/i, // script tags
+/<\/?.+?>/, // any HTML tag
+/on\w+\s*=/i, // inline JS events like onclick=
 ];
 const DANGEROUS_PATTERNS2 = [
-/[`<>]/,
-/<script>/i,
-/<\/?.+?>/, 
-/on\w+\s*=/i,
+/[`<>]/, //  angle brackets, backtick
+/<script>/i, // script tags
+/<\/?.+?>/, // any HTML tag
+/on\w+\s*=/i, // inline JS events like onclick=
 ];
 
 export const isRequired = (v) => v !== undefined && v !== null && v !== "";

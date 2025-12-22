@@ -1,3 +1,5 @@
+// utils/securityChecker.ts
+
 import { isPlainObject } from "./sanitizer.mjs";
 
 
