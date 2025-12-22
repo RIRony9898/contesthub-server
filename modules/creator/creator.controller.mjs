@@ -129,6 +129,19 @@ export const creatorController = {
         .findOne({ _id: contestObjectId });
       if (!contest)
         return res.status(404).json({ message: "Contest not found" });
+
+      // Check if deadline has passed
+      const now = new Date();
+      const deadline = new Date(contest.deadline);
+      if (now < deadline) {
+        return res.status(400).json({ message: "Cannot declare winner before deadline" });
+      }
+
+      // Check if winner already declared
+      if (contest.winner) {
+        return res.status(400).json({ message: "Winner already declared for this contest" });
+      }
+
       // find registration
       const reg = (contest.registrations || []).find(
         (r) =>
