@@ -24,7 +24,7 @@ let db;
 const mongo = async () => {
   try {
     if (db) return db;
-    /* await client.connect(); */
+    await client.connect();
     db = client.db("contestHUB");
     // Ensure the collection is created
     // Optional: Create index

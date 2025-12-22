@@ -93,9 +93,15 @@ try {
 } catch (e) {
   console.error("Failed mounting submissions router:", e);
 }
+try {
+  console.log("Mounting users router at /api/users");
+  app.use("/api/users", usersRouter);
+} catch (e) {
+  console.error("Failed mounting users router:", e);
+}
 
 // 404 Not Found handler
-app.use( (req, res) => {
+app.use((req, res) => {
   res.status(404).json({ success: false, message: "Route not found" });
 });
 

@@ -31,4 +31,49 @@ const submit = async (req, res) => {
   }
 };
 
-export default { submit };
+const getSubmissionsForContest = async (req, res) => {
+  try {
+    const { contestId } = req.params;
+    const db = await mongo();
+
+    // Get submissions from submissions collection
+    const submissions = await db
+      .collection("submissions")
+      .find({ contestId })
+      .sort({ submittedAt: -1 })
+      .toArray();
+
+    res.json({ success: true, data: submissions });
+  } catch (err) {
+    console.error(err);
+    res
+      .status(500)
+      .json({ success: false, message: "Failed to get submissions" });
+  }
+};
+
+const declareWinner = async (req, res) => {
+  try {
+    const { contestId } = req.params;
+    const { winnerUid } = req.body;
+    const db = await mongo();
+
+    // Update contest with winner
+    const result = await db
+      .collection("contests")
+      .findOneAndUpdate(
+        { _id: new ObjectId(contestId) },
+        { $set: { winner: winnerUid, status: "Completed" } },
+        { returnDocument: "after" }
+      );
+
+    res.json({ success: true, data: result.value });
+  } catch (err) {
+    console.error(err);
+    res
+      .status(500)
+      .json({ success: false, message: "Failed to declare winner" });
+  }
+};
+
+export default { submit, getSubmissionsForContest, declareWinner };
