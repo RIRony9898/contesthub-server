@@ -12,15 +12,34 @@ export const creatorController = {
         taskInstruction,
         deadline,
         name,
+        imageLink,
       } = req.body;
+
+      let imageUrl = imageLink || null;
+
+      // Upload image to Cloudinary if file is provided
+      if (req.file) {
+        try {
+          const uploadResult = await uploadToCloudinary(
+            req.file.buffer,
+            "contests"
+          );
+          imageUrl = uploadResult.secure_url;
+        } catch (uploadError) {
+          console.error("Image upload failed:", uploadError);
+          return res.status(500).json({ message: "Failed to upload image" });
+        }
+      }
+
       const Contest = await creatorservice.createContest({
-        price,
-        prizeMoney,
+        price: parseFloat(price),
+        prizeMoney: parseFloat(prizeMoney),
         type,
         description,
         taskInstruction,
-        deadline,
+        deadline: new Date(deadline),
         name,
+        imageUrl,
       });
 
       res.status(201).json({
@@ -134,12 +153,16 @@ export const creatorController = {
       const now = new Date();
       const deadline = new Date(contest.deadline);
       if (now < deadline) {
-        return res.status(400).json({ message: "Cannot declare winner before deadline" });
+        return res
+          .status(400)
+          .json({ message: "Cannot declare winner before deadline" });
       }
 
       // Check if winner already declared
       if (contest.winner) {
-        return res.status(400).json({ message: "Winner already declared for this contest" });
+        return res
+          .status(400)
+          .json({ message: "Winner already declared for this contest" });
       }
 
       // find registration
